@@ -40,4 +40,8 @@ return [
     // Field handle that stores the markdown body on the section's entries.
     // Defaults to 'body'; set to your field handle if you use a templateOverride.
     'bodyField' => 'body',
+    // Also reorder EXISTING pages on each sync to match their front-matter
+    // `order` (structure sections only). Off by default, so ordering done by
+    // hand in the CP is preserved.
+    'enforceOrder' => false,
 ];
