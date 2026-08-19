@@ -1,5 +1,9 @@
 # Release Notes for Craft User Manual
 
+## Unreleased
+### Added
+- An `enforceOrder` setting. When enabled, `usermanual/sync` also reorders **existing** pages so their position matches the `order` in their front matter — previously `order` was only a create-time hint, so pages added later landed at the end of the structure and the CP drifted out of step with the markdown. Only markdown-backed pages move, and only relative to each other, so CP-maintained pages keep their position. Off by default. Structure sections only. Thanks to [Dan Gaidula](https://github.com/dgaidula).
+
 ## 6.0.0-beta.1 - 2026-06-28
 ### Added
 - Craft 6 support via the `craftcms/yii2-adapter` compatibility shim.

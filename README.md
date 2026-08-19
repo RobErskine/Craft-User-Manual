@@ -86,6 +86,12 @@ _(since 5.1.0)_ When `true`, section entries that are backed by a markdown file 
 ### bodyField
 _(since 5.1.0)_ Handle of the field that stores the markdown body on the section's entries. Defaults to `body`. Set this when you use a `templateOverride` that reads a different field (e.g. `helpContent`).
 
+<a id="config-settings-enforceOrder"></a>
+### enforceOrder
+_(since 6.0.0-beta.2)_ When `true`, the sync also **reorders existing pages** so their position matches the `order` in their front matter. By default `order` is only a create-time hint, so pages added later land at the end of the structure and the CP ordering drifts away from the markdown.
+
+Only markdown-backed pages are moved, and only relative to each other: within each parent, the first managed page keeps its position and the rest are chained after it — so pages with no backing file (e.g. a CP-maintained changelog) are never repositioned. Structure sections only; ignored for channels and singles. Defaults to `false`, so ordering done by hand in the CP is preserved unless you opt in.
+
 ## Markdown sync (git → CP)
 
 _(since 5.1.0)_ Instead of (or in addition to) editing manual pages in the control panel, you can keep them as version-controlled markdown and push them into the CP with a console command. This keeps documentation diffable, reviewable, and easy to maintain across multiple sites.
@@ -98,6 +104,7 @@ _(since 5.1.0)_ Instead of (or in addition to) editing manual pages in the contr
        'managedFolder'   => '@root/help-manual',
        'bodyField'       => 'helpContent',    // if not the default `body`
        'readOnlyManaged' => true,             // optional: lock CP editing of synced pages
+       'enforceOrder'    => true,             // optional: keep CP order in step with `order`
    ];
    ```
 
@@ -108,7 +115,8 @@ _(since 5.1.0)_ Instead of (or in addition to) editing manual pages in the contr
    title: Getting Started
    slug: getting-started      # optional; defaults to the filename (minus an "NN-" order prefix)
    parent: craft-cms          # optional; slug of the parent page (structure sections)
-   order: 10                  # optional; sort hint, used only when first creating the page
+   order: 10                  # optional; sort hint. Applied when the page is created, and on
+                              # every sync if `enforceOrder` is enabled
    enabled: true              # optional; default true
    delete: false              # optional; true soft-deletes the page with this slug
    ---

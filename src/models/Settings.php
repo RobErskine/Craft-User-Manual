@@ -86,6 +86,27 @@ class Settings extends Model
      */
     public string $bodyField = 'body';
 
+    /**
+     * When true, `usermanual/sync` also reorders existing pages so their
+     * position matches the `order` value in their front matter. By default
+     * `order` is only a create-time hint, so pages added later land at the end
+     * of the structure and the control panel ordering drifts away from the
+     * markdown.
+     *
+     * Only pages that have a backing `.md` file are moved, and only relative to
+     * each other: within each parent, the first managed page keeps its position
+     * and the rest are chained after it. Pages with no backing file (e.g. a
+     * CP-maintained changelog) are never repositioned.
+     *
+     * Off by default, so manual reordering in the control panel is preserved
+     * unless you opt in to markdown being the source of truth for order too.
+     * Structure sections only — ignored for channels and singles.
+     *
+     * @var bool
+     * @since 6.0.0-beta.2
+     */
+    public bool $enforceOrder = false;
+
     // Public Methods
     // =========================================================================
 
@@ -97,7 +118,7 @@ class Settings extends Model
         return [
             [['pluginNameOverride', 'templateOverride', 'urlSegment', 'managedFolder', 'bodyField'], 'string'],
             ['section', 'number'],
-            [['enabledSideBar', 'readOnlyManaged'], 'boolean'],
+            [['enabledSideBar', 'readOnlyManaged', 'enforceOrder'], 'boolean'],
         ];
     }
 }
