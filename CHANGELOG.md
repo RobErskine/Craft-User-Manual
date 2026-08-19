@@ -1,5 +1,8 @@
 # Release Notes for Craft User Manual
 
+## Unreleased
+- Added an `enforceOrder` setting. When enabled, `usermanual/sync` also reorders **existing** pages so their position matches the `order` in their front matter — previously `order` was only a create-time hint, so pages added later landed at the end of the structure and the CP drifted out of step with the markdown. Only markdown-backed pages move, and only relative to each other, so CP-maintained pages keep their position. Off by default. Structure sections only. Thanks to [Dan Gaidula](https://github.com/dgaidula).
+
 ## 5.1.0 - 2026-06-28
 - Added one-way markdown → CP sync: a `usermanual/sync` console command (with `--dry-run`) that imports a `managedFolder` of version-controlled `.md` files into the manual section, plus optional read-only enforcement of synced pages (`readOnlyManaged`) and a configurable `bodyField`. Thanks to [Dan Gaidula](https://github.com/dgaidula). ([PR #55](https://github.com/RobErskine/Craft-User-Manual/pull/55))
 - Fixed the default User Manual entry for Structure sections: the base URL now shows the first entry in structure order, rather than the oldest by creation date. Thanks to [John Morton](https://github.com/johnfmorton). ([PR #52](https://github.com/RobErskine/Craft-User-Manual/pull/52))

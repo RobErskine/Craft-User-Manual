@@ -28,7 +28,9 @@ use Throwable;
  *     title: Getting Started
  *     slug: getting-started      # optional; defaults to the filename (minus an "NN-" order prefix)
  *     parent: craft-cms          # optional; slug of the parent page (structure sections only)
- *     order: 10                  # optional; sort hint used only when creating a new page
+ *     order: 10                  # optional; sort hint. Applied when creating a page, and —
+ *                                # if the `enforceOrder` setting is on — when reordering
+ *                                # existing pages on every sync (structure sections only)
  *     enabled: true              # optional; default true
  *     delete: false              # optional; when true, soft-deletes the page with this slug
  *     ---
@@ -316,11 +318,74 @@ class Manual extends Component
                     Craft::$app->getStructures()->append($structureId, $entry, $parent);
                     $log("nested  {$slug} under {$file['parent']}");
                 }
+
+                // Third pass: sibling order (opt-in). Without this, `order` only
+                // influences the sequence pages are CREATED in, so any page added
+                // later lands at the end of the structure and the control panel
+                // drifts out of step with the markdown.
+                if ($settings->enforceOrder) {
+                    $this->applyOrder($files, $sectionId, $structureId, $log);
+                }
             }
         } finally {
             UserManual::$isSyncing = false;
         }
 
         return $summary;
+    }
+
+    /**
+     * Reorder managed pages so their position matches their front-matter `order`.
+     *
+     * Pages are grouped by parent and sorted within each group. The first page in
+     * a group keeps its position and the rest are chained after it with
+     * `moveAfter()`, so the group stays where it is in the wider structure and
+     * only the managed pages move relative to one another. Pages with no backing
+     * `.md` file are never touched.
+     *
+     * @param array<string,array{parent:?string,order:int,delete:bool}> $files
+     * @param callable $log
+     * @since 5.1.1
+     */
+    private function applyOrder(array $files, int $sectionId, int $structureId, callable $log): void
+    {
+        // Group by parent slug; null (root level) is keyed separately.
+        $groups = [];
+        foreach ($files as $slug => $file) {
+            if ($file['delete']) {
+                continue;
+            }
+            $groups[$file['parent'] ?? ''][$slug] = $file['order'];
+        }
+
+        $structures = Craft::$app->getStructures();
+
+        foreach ($groups as $siblings) {
+            if (count($siblings) < 2) {
+                continue; // nothing to order
+            }
+
+            // Stable sort by order, falling back to slug so equal values are
+            // deterministic rather than dependent on filesystem read order.
+            $slugs = array_keys($siblings);
+            usort($slugs, static fn($a, $b) => [$siblings[$a], $a] <=> [$siblings[$b], $b]);
+
+            $prev = null;
+            foreach ($slugs as $slug) {
+                $entry = Entry::find()->sectionId($sectionId)->slug($slug)->status(null)->one();
+                if (!$entry) {
+                    continue;
+                }
+                // The first resolvable page anchors the group — leave it in place.
+                if ($prev === null) {
+                    $prev = $entry;
+                    continue;
+                }
+                if (!$structures->moveAfter($structureId, $entry, $prev)) {
+                    $log("order   {$slug} could not be moved");
+                }
+                $prev = $entry;
+            }
+        }
     }
 }
